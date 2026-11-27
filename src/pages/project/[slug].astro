@@ -1,0 +1,398 @@
+---
+import { projects, type Project } from '../../data/projects';
+import '../../styles/global.css'; // Wajib mengimpor CSS global agar Tailwind aktif
+
+export async function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{project.judul} — Detail Proyek</title>
+
+  <!-- Google Material Symbols Outlined -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+</head>
+<body class="bg-surface text-on-surface font-body-md antialiased min-h-screen transition-colors duration-300">
+
+  <!-- Floating Glassmorphism Navbar Back -->
+  <header class="fixed top-3 md:top-4 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none">
+    <div class="pointer-events-auto h-14 max-w-[1100px] mx-auto px-4 md:px-6 rounded-2xl bg-surface/70 dark:bg-surface-container/65 backdrop-blur-2xl saturate-[1.8] border border-white/60 dark:border-white/10 ring-1 ring-outline-variant/25 shadow-[0_8px_30px_rgba(19,27,46,0.08)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.45)] flex items-center justify-between">
+      <a href="/#proyek" class="inline-flex items-center gap-2 text-on-surface-variant hover:text-on-surface transition-all duration-300 hover:-translate-x-1 font-body-sm font-semibold">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        <span>Kembali ke Portofolio</span>
+      </a>
+
+      <!-- Theme Toggle -->
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="Toggle Dark Mode"
+        class="relative w-9 h-9 rounded-xl bg-surface-container-high/50 border border-outline-variant/30 text-on-surface hover:bg-surface-container-highest transition-all duration-300 hover:scale-110 active:scale-90 cursor-pointer flex items-center justify-center overflow-hidden"
+      >
+        <span id="icon-dark" class="material-symbols-outlined text-[18px] absolute transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] opacity-100 rotate-0 scale-100">dark_mode</span>
+        <span id="icon-light" class="material-symbols-outlined text-[18px] absolute transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] opacity-0 -rotate-90 scale-50">light_mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-[1100px] mx-auto px-margin-mobile md:px-margin pt-28 pb-20">
+    
+    <!-- Hero Banner Header -->
+    <header class="flex flex-col gap-4 mb-10">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class={`font-label-sm text-label-sm px-3 py-1 rounded-full uppercase tracking-wider font-semibold ${project.badgeStyle}`}>
+          {project.badge}
+        </span>
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">
+          {project.kategori}
+        </span>
+      </div>
+      
+      <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight leading-tight">
+        {project.judul}
+      </h1>
+      
+      <p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl leading-relaxed">
+        {project.ringkasan}
+      </p>
+
+      <!-- Tech Badges -->
+      <div class="flex flex-wrap gap-2 pt-3">
+        {project.tech.map((t) => (
+          <span class="font-label-md text-label-md px-3 py-1.5 rounded-lg bg-surface-container text-on-surface border border-outline-variant/20 font-semibold shadow-xs">
+            {t}
+          </span>
+        ))}
+      </div>
+    </header>
+
+    <!-- Running Gallery Showcase (Tepat di bawah judul) -->
+    <section class="mb-12" aria-label="Galeri & Antarmuka Aplikasi">
+      {project.galeri && project.galeri.length > 0 ? (
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-secondary text-[18px]">view_carousel</span>
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">
+                Galeri & Antarmuka Aplikasi ({project.galeri.length} Tampilan)
+              </span>
+            </div>
+            <span class="font-label-sm text-label-sm text-on-surface-variant/80 hidden sm:inline">
+              Arahkan kursor untuk jeda • Klik gambar untuk perbesar
+            </span>
+          </div>
+
+          <div class="marquee-wrapper relative overflow-hidden py-2">
+            <div class="marquee-track flex w-max gap-5">
+              {[0, 1].map((dupIndex) => (
+                <div class="flex shrink-0 gap-5" aria-hidden={dupIndex === 1 ? 'true' : undefined}>
+                  {project.galeri.map((imgUrl, index) => (
+                    <button
+                      type="button"
+                      data-lightbox-src={imgUrl}
+                      data-lightbox-index={index}
+                      aria-label={`Perbesar screenshot ${project.judul} ${index + 1}`}
+                      class="gallery-card relative w-[290px] sm:w-[370px] md:w-[430px] aspect-video shrink-0 rounded-2xl overflow-hidden bg-surface-container-high border border-outline-variant/30 group shadow-sm hover:shadow-md transition-all duration-300 cursor-zoom-in text-left"
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`Screenshot ${project.judul} ${index + 1}`}
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        loading="eager"
+                      />
+                      <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3.5">
+                        <span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-black/60 text-white backdrop-blur-sm">
+                          {index + 1} / {project.galeri.length}
+                        </span>
+                        <span class="w-8 h-8 rounded-full bg-black/60 text-white backdrop-blur-sm flex items-center justify-center">
+                          <span class="material-symbols-outlined text-[18px]">zoom_in</span>
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div class="p-10 md:p-12 rounded-2xl bg-surface-container-low border border-dashed border-outline-variant/40 text-center flex flex-col items-center justify-center gap-3">
+          <span class="material-symbols-outlined text-[48px] text-secondary opacity-70">{project.placeholderIcon}</span>
+          <p class="font-body-md text-body-md text-on-surface-variant font-medium">
+            Dokumentasi tangkapan layar untuk proyek ini sedang disiapkan.
+          </p>
+        </div>
+      )}
+    </section>
+
+    <!-- Content Layout Grid (Penjelasan di bawah gambar) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-4 border-t border-outline-variant/20">
+      
+      <!-- Main Content / Description (Col 7) -->
+      <div class="lg:col-span-7 flex flex-col gap-8 pt-4">
+        <section class="flex flex-col gap-4 bg-surface-container-lowest p-6 md:p-8 rounded-2xl border border-outline-variant/30 shadow-sm">
+          <h2 class="font-headline-md text-headline-md font-bold text-on-surface">Overview System</h2>
+          <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            {project.detailLengkap}
+          </p>
+        </section>
+
+        <!-- Highlights Features -->
+        <section class="flex flex-col gap-4">
+          <h2 class="font-headline-md text-headline-md font-bold text-on-surface">Fitur & Arsitektur Utama</h2>
+          <div class="flex flex-col gap-3">
+            {project.poin.map((x) => (
+              <div class="flex items-start gap-3.5 p-4 rounded-xl bg-surface-container-low border border-outline-variant/20 transition-all hover:bg-surface-container-high/60">
+                <span class="material-symbols-outlined text-secondary text-[24px] shrink-0 mt-0.5">{x.icon}</span>
+                <span class="font-body-sm text-body-sm text-on-surface font-medium leading-normal">{x.teks}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <!-- Sidebar / Action Container (Col 5) -->
+      <div class="lg:col-span-5 flex flex-col gap-6 pt-4">
+        <div class="sticky top-24 bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/30 shadow-md flex flex-col gap-6">
+          <div class="flex flex-col gap-2">
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Informasi Proyek</span>
+            <div class="h-0.5 w-12 bg-secondary rounded-full"></div>
+          </div>
+
+          <div class="flex flex-col gap-4 font-body-sm text-body-sm">
+            <div class="flex items-center justify-between gap-4 py-2 border-b border-outline-variant/20">
+              <span class="text-on-surface-variant shrink-0">Tipe</span>
+              <span class="font-semibold text-on-surface text-right">{project.kategori}</span>
+            </div>
+            <div class="flex items-center justify-between gap-4 py-2 border-b border-outline-variant/20">
+              <span class="text-on-surface-variant shrink-0">Peran</span>
+              <span class="font-semibold text-on-surface text-right">Full-Stack Developer</span>
+            </div>
+          </div>
+
+          {project.githubUrl && (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-body-sm text-body-sm font-semibold bg-primary dark:bg-on-surface text-on-primary dark:text-surface hover:opacity-90 transition-all hover:scale-[1.02] active:scale-95 shadow-md"
+            >
+              <span class="material-symbols-outlined text-[20px]">terminal</span>
+              <span>Lihat Kode Sumber</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div
+    id="gallery-lightbox"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 md:p-8"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Pratinjau Gambar"
+  >
+    <button
+      id="lightbox-close"
+      type="button"
+      aria-label="Tutup pratinjau"
+      class="absolute top-4 right-4 md:top-6 md:right-6 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+    >
+      <span class="material-symbols-outlined text-[24px]">close</span>
+    </button>
+
+    <button
+      id="lightbox-prev"
+      type="button"
+      aria-label="Gambar sebelumnya"
+      class="absolute left-3 md:left-6 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+    >
+      <span class="material-symbols-outlined text-[24px]">chevron_left</span>
+    </button>
+
+    <div class="max-w-5xl max-h-[85vh] flex flex-col items-center gap-3">
+      <img
+        id="lightbox-img"
+        src=""
+        alt="Pratinjau tampilan proyek"
+        class="max-w-full max-h-[78vh] rounded-2xl object-contain shadow-2xl border border-white/10"
+      />
+      <span id="lightbox-counter" class="font-label-sm text-label-sm text-white/80 tracking-wider"></span>
+    </div>
+
+    <button
+      id="lightbox-next"
+      type="button"
+      aria-label="Gambar berikutnya"
+      class="absolute right-3 md:right-6 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+    >
+      <span class="material-symbols-outlined text-[24px]">chevron_right</span>
+    </button>
+  </div>
+
+  <style>
+    .marquee-wrapper {
+      -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+      mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+    }
+
+    .marquee-track {
+      animation: marquee-scroll 28s linear infinite;
+      will-change: transform;
+    }
+
+    .marquee-wrapper:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee-scroll {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track {
+        animation: none;
+        width: auto;
+      }
+      .marquee-wrapper {
+        overflow-x: auto;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+    }
+  </style>
+
+  <script is:inline>
+    // Theme Mode Sync Script
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      var iconDark = document.getElementById('icon-dark');
+      var iconLight = document.getElementById('icon-light');
+
+      function syncTheme() {
+        var isDark = document.documentElement.classList.contains('dark');
+        if (isDark) {
+          iconLight.classList.remove('opacity-0', 'rotate-90', 'scale-50', '-rotate-90');
+          iconLight.classList.add('opacity-100', 'rotate-0', 'scale-100');
+          iconDark.classList.remove('opacity-100', 'rotate-0', 'scale-100');
+          iconDark.classList.add('opacity-0', '-rotate-90', 'scale-50');
+        } else {
+          iconDark.classList.remove('opacity-0', 'rotate-90', 'scale-50', '-rotate-90');
+          iconDark.classList.add('opacity-100', 'rotate-0', 'scale-100');
+          iconLight.classList.remove('opacity-100', 'rotate-0', 'scale-100');
+          iconLight.classList.add('opacity-0', 'rotate-90', 'scale-50');
+        }
+      }
+
+      // Check stored preference
+      try {
+        var localTheme = localStorage.getItem('theme');
+        if (localTheme === 'dark' || (!localTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+
+      syncTheme();
+
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var isDark = document.documentElement.classList.toggle('dark');
+          try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
+          syncTheme();
+        });
+      }
+    })();
+
+    // Gallery Lightbox Script
+    (function () {
+      var lightbox = document.getElementById('gallery-lightbox');
+      var lightboxImg = document.getElementById('lightbox-img');
+      var lightboxCounter = document.getElementById('lightbox-counter');
+      var closeBtn = document.getElementById('lightbox-close');
+      var prevBtn = document.getElementById('lightbox-prev');
+      var nextBtn = document.getElementById('lightbox-next');
+
+      if (!lightbox || !lightboxImg) return;
+
+      var triggers = Array.prototype.slice.call(document.querySelectorAll('[data-lightbox-src]'));
+      var images = [];
+      var seen = {};
+      triggers.forEach(function (el) {
+        var idx = parseInt(el.getAttribute('data-lightbox-index') || '0', 10);
+        var src = el.getAttribute('data-lightbox-src');
+        if (src && !seen[idx]) {
+          seen[idx] = true;
+          images[idx] = src;
+        }
+      });
+
+      if (images.length === 0) return;
+
+      var currentIndex = 0;
+
+      function showImage(index) {
+        currentIndex = (index + images.length) % images.length;
+        lightboxImg.src = images[currentIndex];
+        if (lightboxCounter) {
+          lightboxCounter.textContent = (currentIndex + 1) + ' / ' + images.length;
+        }
+      }
+
+      function openLightbox(index) {
+        showImage(index);
+        lightbox.classList.remove('hidden');
+        lightbox.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      triggers.forEach(function (el) {
+        el.addEventListener('click', function () {
+          var idx = parseInt(el.getAttribute('data-lightbox-index') || '0', 10);
+          openLightbox(idx);
+        });
+      });
+
+      if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+      if (prevBtn) prevBtn.addEventListener('click', function () { showImage(currentIndex - 1); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { showImage(currentIndex + 1); });
+
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (lightbox.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') showImage(currentIndex - 1);
+        if (e.key === 'ArrowRight') showImage(currentIndex + 1);
+      });
+    })();
+  </script>
+</body>
+</html>

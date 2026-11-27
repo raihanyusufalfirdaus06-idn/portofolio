@@ -1,0 +1,53 @@
+---
+const items = [
+  {
+    judul: 'Divisi Create Your Event — Novo Club ParagonCorp',
+    periode: '2026',
+    peran: 'Penyelenggara Acara',
+    deskripsi:
+      'Mengorganisir dan mengeksekusi seminar online "NOVO MONEY RESET: Financial Planning for Gen Z" melalui Zoom. Mengelola perencanaan acara, menyesuaikan strategi sesuai tenggat waktu, dan menangani komunikasi publik.',
+    dot: 'bg-secondary',
+  },
+  {
+    judul: 'Teknisi Lapangan Fiber Optik',
+    periode: '2023',
+    peran: 'Teknisi Instalasi & Pemeliharaan',
+    deskripsi:
+      'Melakukan instalasi dan pemeliharaan fisik jaringan WiFi serta kabel optik di lapangan. Menerapkan standar keselamatan kerja dan mematuhi SOP privasi jaringan fisik pelanggan.',
+    dot: 'bg-secondary-container',
+  },
+  {
+    judul: 'Mitra Kurir ShopeeFood',
+    periode: 'Pekerja Lepas',
+    peran: 'Kurir Mandiri',
+    deskripsi:
+      'Menjalankan pekerjaan lapangan secara mandiri untuk membiayai kebutuhan studi. Melatih ketahanan kerja, manajemen waktu, dan disiplin dalam eksekusi.',
+    dot: 'bg-outline',
+  },
+];
+---
+
+<section class="py-space-xl scroll-mt-24" id="pengalaman">
+  <div class="flex flex-col gap-2 mb-10">
+    <span class="font-label-sm text-label-sm text-secondary uppercase font-semibold tracking-wider">04 // Rekam Jejak</span>
+    <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Pengalaman & Rekam Kerja</h2>
+  </div>
+
+  <div class="relative pl-6 md:pl-10 space-y-8 before:absolute before:left-[11px] md:before:left-[15px] before:top-3 before:bottom-3 before:w-0.5 before:bg-surface-container-high">
+    {items.map((x) => (
+      <div class="relative">
+        <div class="absolute -left-[29px] md:-left-[33px] top-1.5 w-4 h-4 rounded-full bg-surface-container-lowest flex items-center justify-center shadow">
+          <span class={`w-2 h-2 rounded-full ${x.dot}`}></span>
+        </div>
+        <div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">{x.judul}</h3>
+            <span class="font-label-sm text-label-sm px-3 py-1 rounded bg-surface-container text-on-surface font-semibold">{x.periode}</span>
+          </div>
+          <p class="font-body-md text-body-md text-on-surface font-medium mb-2">{x.peran}</p>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">{x.deskripsi}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

@@ -1,0 +1,54 @@
+---
+const categories = [
+  {
+    icon: 'code',
+    title: 'Pemrograman',
+    desc: 'Pengembangan backend, aplikasi mobile, dan antarmuka web.',
+    items: ['PHP', 'Laravel', 'Flutter', 'Dart', 'HTML / CSS', 'JavaScript', 'Tailwind CSS'],
+  },
+  {
+    icon: 'database',
+    title: 'Basis Data',
+    desc: 'Perancangan skema relasional dan pengelolaan data transaksi.',
+    items: ['PostgreSQL', 'MySQL', 'Skema Relasional', 'ERD'],
+  },
+  {
+    icon: 'hub',
+    title: 'Sistem & Analisis',
+    desc: 'Menerjemahkan kebutuhan bisnis menjadi rancangan sistem.',
+    items: ['Analisis Sistem', 'Kebutuhan Sistem', 'RBAC', 'REST API'],
+  },
+  {
+    icon: 'handyman',
+    title: 'Alat Kerja',
+    desc: 'Perangkat pendukung untuk pengembangan dan kolaborasi.',
+    items: ['Git & GitHub', 'VS Code', 'Astro', 'Vercel'],
+  },
+];
+---
+
+<section class="py-space-xl scroll-mt-24" id="keahlian">
+  <div class="flex flex-col gap-2 mb-10">
+    <span class="font-label-sm text-label-sm text-secondary uppercase font-semibold tracking-wider">02 // Kompetensi Teknis</span>
+    <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Teknologi & Alat yang Saya Gunakan</h2>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+    {categories.map((c) => (
+      <div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <span class="material-symbols-outlined text-secondary text-[24px]">{c.icon}</span>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">{c.title}</h3>
+          </div>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mb-6">{c.desc}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {c.items.map((i) => (
+            <span class="px-2.5 py-1 rounded bg-surface-container text-on-surface font-label-md text-label-md">{i}</span>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

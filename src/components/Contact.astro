@@ -1,0 +1,145 @@
+---
+const email = 'raihanyusufalfirdaus06@gmail.com';
+---
+
+<section class="py-space-xl mb-12 scroll-mt-24" id="kontak">
+  <div class="bg-primary-container text-on-primary p-8 md:p-12 rounded-3xl shadow-xl">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-6 flex flex-col justify-between gap-6">
+        <div class="flex flex-col gap-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-on-primary/10 w-fit">
+            <span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+            <span class="font-label-sm text-label-sm uppercase font-semibold">Mari Berdiskusi</span>
+          </div>
+          <h2 class="font-headline-lg text-headline-lg font-bold tracking-tight">
+            Mari Membangun Sesuatu yang Bermakna Bersama.
+          </h2>
+          <p class="font-body-lg text-body-lg opacity-75 max-w-md">
+            Saya terbuka untuk magang pengembangan software, proyek freelance, maupun kolaborasi teknis.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3 pt-4">
+          <span class="font-label-sm text-label-sm uppercase opacity-75 font-semibold">Alamat Email:</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <a
+              class="font-headline-sm text-headline-sm font-bold underline underline-offset-4 decoration-current/40 break-all"
+              href={`mailto:${email}`}
+            >
+              {email}
+            </a>
+            <button
+              id="copyEmailBtn"
+              type="button"
+              title="Salin email"
+              aria-label="Salin alamat email"
+              class="p-2 rounded-lg bg-on-primary/10 hover:bg-on-primary/20 transition-colors cursor-pointer"
+              data-email={email}
+            >
+              <span class="material-symbols-outlined text-[18px]">content_copy</span>
+            </button>
+          </div>
+          <span id="copyFeedback" class="font-label-sm text-label-sm hidden" role="status">Email berhasil disalin!</span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-surface-container-lowest text-on-surface p-6 md:p-8 rounded-2xl shadow-lg">
+        <form class="flex flex-col gap-4" id="contactForm" data-key={import.meta.env.PUBLIC_WEB3FORMS_KEY}>
+          <!-- Honeypot anti-spam: harus kosong, disembunyikan dari pengunjung -->
+          <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-label-sm uppercase font-semibold" for="contact-name">Nama Anda</label>
+            <input
+              class="px-4 py-2.5 rounded-lg bg-surface-container text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-secondary transition-all"
+              id="contact-name" name="nama" placeholder="mis. Budi Santoso" required type="text"
+            />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-label-sm uppercase font-semibold" for="contact-email">Email Anda</label>
+            <input
+              class="px-4 py-2.5 rounded-lg bg-surface-container text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-secondary transition-all"
+              id="contact-email" name="email" placeholder="budi@perusahaan.com" required type="email"
+            />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-label-sm uppercase font-semibold" for="contact-msg">Pesan / Tawaran Proyek</label>
+            <textarea
+              class="px-4 py-2.5 rounded-lg bg-surface-container text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-secondary transition-all resize-none"
+              id="contact-msg" name="pesan" placeholder="Ceritakan singkat tentang peluang atau proyek Anda..." required rows="4"
+            ></textarea>
+          </div>
+          <button
+            id="submitBtn"
+            class="w-full inline-flex items-center justify-center gap-2 bg-primary-container text-on-primary py-3 px-6 rounded-lg font-body-sm text-body-sm font-semibold hover:opacity-90 transition-all shadow-md mt-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            type="submit"
+          >
+            <span id="submitLabel">Kirim Pesan</span>
+            <span class="material-symbols-outlined text-[18px]">send</span>
+          </button>
+          <p id="formStatus" class="font-body-sm text-body-sm min-h-[20px]" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const copyBtn = document.getElementById('copyEmailBtn');
+  const feedback = document.getElementById('copyFeedback');
+  copyBtn?.addEventListener('click', async () => {
+    const email = copyBtn.dataset.email ?? '';
+    try {
+      await navigator.clipboard.writeText(email);
+      feedback?.classList.remove('hidden');
+      setTimeout(() => feedback?.classList.add('hidden'), 3000);
+    } catch {
+      window.prompt('Salin email berikut:', email);
+    }
+  });
+
+  // Kirim langsung lewat Web3Forms (pesan masuk ke email pemilik akses key).
+  const form = document.getElementById('contactForm') as HTMLFormElement | null;
+  const btn = document.getElementById('submitBtn') as HTMLButtonElement | null;
+  const label = document.getElementById('submitLabel');
+  const status = document.getElementById('formStatus');
+
+  function setStatus(msg: string, ok: boolean) {
+    if (!status) return;
+    status.textContent = msg;
+    status.className = `font-body-sm text-body-sm min-h-[20px] ${ok ? 'text-secondary' : 'text-red-600'}`;
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = form.dataset.key;
+    if (!key) {
+      setStatus('Form belum dikonfigurasi. Silakan kirim email langsung ke alamat di samping.', false);
+      return;
+    }
+
+    const data = new FormData(form);
+    data.append('access_key', key);
+    data.append('subject', `Pesan portofolio dari ${data.get('nama')}`);
+    data.append('from_name', 'Portofolio Raihan');
+
+    if (btn) btn.disabled = true;
+    if (label) label.textContent = 'Mengirim...';
+    setStatus('', true);
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: data });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        form.reset();
+        setStatus('Pesan terkirim. Terima kasih, saya akan segera membalas.', true);
+      } else {
+        setStatus('Pesan gagal dikirim. Silakan coba lagi atau kirim email langsung.', false);
+      }
+    } catch {
+      setStatus('Koneksi bermasalah. Silakan coba lagi atau kirim email langsung.', false);
+    } finally {
+      if (btn) btn.disabled = false;
+      if (label) label.textContent = 'Kirim Pesan';
+    }
+  });
+</script>
